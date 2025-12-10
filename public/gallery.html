@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery - MediaShare</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-cloud-upload"></i> MediaShare
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="gallery.html">Gallery</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="upload.html">Upload</a>
+                    </li>
+                    <!-- Auth links will be dynamically added by auth.js -->
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section class="page-header bg-light py-4">
+        <div class="container">
+            <h1 class="display-5 fw-bold">Media Gallery</h1>
+            <p class="lead">Browse and manage your uploaded media files</p>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="filter-section py-3 bg-white border-bottom">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary active" data-filter="all">
+                            <i class="bi bi-grid"></i> All
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" data-filter="image">
+                            <i class="bi bi-image"></i> Images
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" data-filter="video">
+                            <i class="bi bi-play-circle"></i> Videos
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control" id="searchInput" 
+                               placeholder="Search by title or description...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Grid -->
+    <section class="gallery py-4">
+        <div class="container">
+            <!-- Loading Spinner -->
+            <div id="loadingSpinner" class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3 text-muted">Loading media files...</p>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div id="galleryGrid" class="row g-4" style="display: none;">
+                <!-- Media items will be inserted here by JavaScript -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-5" style="display: none;">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+                <h3 class="mt-3">No media files found</h3>
+                <p class="text-muted">Upload your first media file to get started</p>
+                <a href="upload.html" class="btn btn-primary">
+                    <i class="bi bi-cloud-upload"></i> Upload Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Media Detail Modal -->
+    <div class="modal fade" id="mediaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Media Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="modalMediaContainer" class="text-center mb-3">
+                        <!-- Media content will be inserted here -->
+                    </div>
+                    <div id="modalDetails">
+                        <p><strong>Description:</strong> <span id="modalDescription"></span></p>
+                        <p><strong>Tags:</strong> <span id="modalTags"></span></p>
+                        <p><strong>Uploaded by:</strong> <span id="modalUploader"></span></p>
+                        <p><strong>Uploaded:</strong> <span id="modalDate"></span></p>
+                        <p><strong>Size:</strong> <span id="modalSize"></span></p>
+                    </div>
+                    
+                    <!-- Comments Section -->
+                    <hr>
+                    <h6>Comments</h6>
+                    <div id="commentsContainer" class="mb-3">
+                        <!-- Comments will be loaded here -->
+                    </div>
+                    
+                    <!-- Add Comment Form -->
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="commentInput" 
+                               placeholder="Add a comment...">
+                        <button class="btn btn-primary" onclick="addComment()">
+                            <i class="bi bi-send"></i> Post
+                        </button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning" onclick="editMedia()">
+                        <i class="bi bi-pencil"></i> Edit
+                    </button>
+                    <button type="button" class="btn btn-danger" onclick="deleteMedia()">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Media</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm">
+                        <input type="hidden" id="editMediaId">
+                        <div class="mb-3">
+                            <label for="editTitle" class="form-label">Title</label>
+                            <input type="text" class="form-control" id="editTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="editDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTags" class="form-label">Tags (comma separated)</label>
+                            <input type="text" class="form-control" id="editTags" 
+                                   placeholder="nature, photography, travel">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveEdit()">
+                        <i class="bi bi-save"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="mb-1">&copy; 2025 MediaShare Cloud Platform</p>
+            <p class="mb-0 text-muted">COM682 Cloud Native Development</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Config (必须在其他JS之前) -->
+    <script src="js/config.js"></script>
+    <!-- Application Insights 监控 -->
+    <script src="js/monitoring.js"></script>
+    <!-- Auth JavaScript -->
+    <script src="js/auth.js"></script>
+    <!-- App JavaScript (必须在 gallery.js 之前) -->
+    <script src="js/app.js"></script>
+    <!-- Custom JS -->
+    <script src="js/gallery.js"></script>
+</body>
+</html>
+

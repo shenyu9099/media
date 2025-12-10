@@ -1,0 +1,33 @@
+name: Deploy MediaShare to Azure Static Website
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'public/**'  # 只有 public 文件夹变化时才触发
+  workflow_dispatch:  # 允许手动触发
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # 检出代码
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 部署到 Azure Blob Storage 静态网站
+      - name: Deploy to Azure Static Website
+        uses: azure/CLI@v1
+        with:
+          inlineScript: |
+            az storage blob upload-batch \
+              --connection-string "${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}" \
+              --destination '$web' \
+              --source ./public \
+              --overwrite
+
+      - name: Deployment complete
+        run: |
+          echo "✅ Deployed to: https://mediastorage29756.z28.web.core.windows.net/"
